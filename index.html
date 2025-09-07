@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Security Tool - Encrypt, Decrypt & Protect</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <h1 class="header-title">🔒 Image Security Tool</h1>
+                <p class="header-subtitle">Secure Image Encryption & Decryption with Advanced Protection</p>
+                <button class="theme-toggle" id="theme-toggle" aria-label="Toggle dark/light mode">🌙</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="main">
+        <div class="container">
+            <div class="app-container">
+                <!-- Tab Navigation -->
+                <nav class="tab-nav" role="tablist">
+                    <button class="tab-btn active" data-tab="encrypt" role="tab" aria-controls="encrypt-panel" aria-selected="true">
+                        🔐 Encrypt
+                    </button>
+                    <button class="tab-btn" data-tab="decrypt" role="tab" aria-controls="decrypt-panel" aria-selected="false">
+                        🔓 Decrypt
+                    </button>
+                    <button class="tab-btn" data-tab="analyze" role="tab" aria-controls="analyze-panel" aria-selected="false">
+                        🔍 Analyze
+                    </button>
+                    <button class="tab-btn" data-tab="guide" role="tab" aria-controls="guide-panel" aria-selected="false">
+                        📚 Security Guide
+                    </button>
+                </nav>
+
+                <!-- Encrypt Tab -->
+                <div id="encrypt-panel" class="tab-panel active" role="tabpanel" aria-labelledby="encrypt">
+                    <div class="card">
+                        <div class="card__body">
+                            <h2>🔐 Encrypt Images</h2>
+                            <p class="tab-description">Upload an image file and encrypt it with a strong password to protect from unauthorized access.</p>
+                            
+                            <!-- File Upload Area -->
+                            <div class="file-upload-section">
+                                <div class="file-drop-zone" id="encrypt-drop-zone">
+                                    <div class="drop-zone-content">
+                                        <div class="drop-zone-icon">📁</div>
+                                        <div class="drop-zone-text">
+                                            <strong>Drag & drop image file here</strong>
+                                            <span>or click to browse</span>
+                                        </div>
+                                        <div class="supported-formats">Supports: JPG, PNG, GIF, BMP, WEBP</div>
+                                    </div>
+                                    <input type="file" id="encrypt-file-input" accept="image/*" hidden>
+                                </div>
+                                
+                                <div class="file-info" id="encrypt-file-info" style="display: none;">
+                                    <div class="file-details">
+                                        <div class="file-icon">🖼️</div>
+                                        <div class="file-metadata">
+                                            <div class="file-name" id="encrypt-file-name"></div>
+                                            <div class="file-size" id="encrypt-file-size"></div>
+                                            <div class="file-type" id="encrypt-file-type"></div>
+                                        </div>
+                                        <button class="btn btn--secondary btn--sm" id="encrypt-remove-file">✕</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Password Section -->
+                            <div class="password-section">
+                                <div class="form-group">
+                                    <label for="encrypt-password" class="form-label">Encryption Password</label>
+                                    <div class="input-container">
+                                        <input 
+                                            type="password" 
+                                            id="encrypt-password" 
+                                            class="form-control password-input" 
+                                            placeholder="Enter a strong password..."
+                                            autocomplete="new-password"
+                                        >
+                                        <button type="button" class="btn btn--secondary toggle-password" data-target="encrypt-password">👁️</button>
+                                    </div>
+                                </div>
+
+                                <!-- Real-time Strength Meter -->
+                                <div class="strength-meter-container">
+                                    <div class="strength-info">
+                                        <span class="strength-label">Password Strength: <span id="encrypt-strength-text">No password entered</span></span>
+                                        <span class="strength-score" id="encrypt-strength-score">0%</span>
+                                    </div>
+                                    <div class="strength-meter">
+                                        <div class="strength-bar" id="encrypt-strength-bar"></div>
+                                    </div>
+                                </div>
+
+                                <div class="password-warnings" id="encrypt-warnings" style="display: none;">
+                                    <div class="warning-message">
+                                        ⚠️ <strong>Warning:</strong> Weak passwords can be easily cracked. Use at least 16 characters with mixed case, numbers, and symbols.
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Encryption Controls -->
+                            <div class="encryption-controls">
+                                <button class="btn btn--primary" id="encrypt-btn" disabled>
+                                    🔐 Encrypt Image
+                                </button>
+                            </div>
+
+                            <!-- Progress Section -->
+                            <div class="progress-section" id="encrypt-progress" style="display: none;">
+                                <div class="progress-info">
+                                    <span class="progress-label">Encrypting...</span>
+                                    <span class="progress-percentage">0%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" id="encrypt-progress-fill"></div>
+                                </div>
+                                <div class="progress-steps">
+                                    <div class="step" id="step-reading">📖 Reading file...</div>
+                                    <div class="step" id="step-deriving">🔑 Deriving key...</div>
+                                    <div class="step" id="step-encrypting">🔐 Encrypting...</div>
+                                    <div class="step" id="step-finalizing">✅ Finalizing...</div>
+                                </div>
+                            </div>
+
+                            <!-- Results Section -->
+                            <div class="results-section" id="encrypt-results" style="display: none;">
+                                <div class="result-header">
+                                    <h3>🎉 Encryption Complete!</h3>
+                                    <p>Your image has been successfully encrypted and is ready for download.</p>
+                                </div>
+                                
+                                <div class="result-metadata">
+                                    <div class="metadata-grid">
+                                        <div class="metadata-item">
+                                            <span class="metadata-label">Original Size:</span>
+                                            <span class="metadata-value" id="original-size"></span>
+                                        </div>
+                                        <div class="metadata-item">
+                                            <span class="metadata-label">Encrypted Size:</span>
+                                            <span class="metadata-value" id="encrypted-size"></span>
+                                        </div>
+                                        <div class="metadata-item">
+                                            <span class="metadata-label">Encryption Time:</span>
+                                            <span class="metadata-value" id="encryption-time"></span>
+                                        </div>
+                                        <div class="metadata-item">
+                                            <span class="metadata-label">Algorithm:</span>
+                                            <span class="metadata-value">XOR + PBKDF2</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="download-section">
+                                    <button class="btn btn--primary" id="download-encrypted">
+                                        💾 Download Encrypted File
+                                    </button>
+                                    <button class="btn btn--secondary" id="encrypt-another">
+                                        🔄 Encrypt Another File
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Decrypt Tab -->
+                <div id="decrypt-panel" class="tab-panel" role="tabpanel" aria-labelledby="decrypt">
+                    <div class="card">
+                        <div class="card__body">
+                            <h2>🔓 Decrypt Images</h2>
+                            <p class="tab-description">Upload an encrypted file and enter the password used during encryption to recover the original image.</p>
+                            
+                            <!-- File Upload Area -->
+                            <div class="file-upload-section">
+                                <div class="file-drop-zone" id="decrypt-drop-zone">
+                                    <div class="drop-zone-content">
+                                        <div class="drop-zone-icon">🔒</div>
+                                        <div class="drop-zone-text">
+                                            <strong>Drag & drop encrypted file here</strong>
+                                            <span>or click to browse</span>
+                                        </div>
+                                        <div class="supported-formats">Encrypted files created by this tool only</div>
+                                    </div>
+                                    <input type="file" id="decrypt-file-input" accept="*" hidden>
+                                </div>
+                                
+                                <div class="file-info" id="decrypt-file-info" style="display: none;">
+                                    <div class="file-details">
+                                        <div class="file-icon">🔐</div>
+                                        <div class="file-metadata">
+                                            <div class="file-name" id="decrypt-file-name"></div>
+                                            <div class="file-size" id="decrypt-file-size"></div>
+                                            <div class="file-type" id="decrypt-file-type"></div>
+                                        </div>
+                                        <button class="btn btn--secondary btn--sm" id="decrypt-remove-file">✕</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Password Section -->
+                            <div class="password-section">
+                                <div class="form-group">
+                                    <label for="decrypt-password" class="form-label">Decryption Password</label>
+                                    <div class="input-container">
+                                        <input 
+                                            type="password" 
+                                            id="decrypt-password" 
+                                            class="form-control password-input" 
+                                            placeholder="Enter the encryption password..."
+                                        >
+                                        <button type="button" class="btn btn--secondary toggle-password" data-target="decrypt-password">👁️</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Integrity Check Section -->
+                            <div class="integrity-section" id="decrypt-integrity" style="display: none;">
+                                <h3>🔍 File Integrity Verification</h3>
+                                <div class="integrity-results">
+                                    <div class="integrity-item">
+                                        <span class="integrity-label">SHA-256:</span>
+                                        <span class="integrity-value" id="file-sha256">Calculating...</span>
+                                    </div>
+                                    <div class="integrity-item">
+                                        <span class="integrity-label">SHA-1:</span>
+                                        <span class="integrity-value" id="file-sha1">Calculating...</span>
+                                    </div>
+                                    <div class="integrity-item">
+                                        <span class="integrity-label">MD5:</span>
+                                        <span class="integrity-value" id="file-md5">Calculating...</span>
+                                    </div>
+                                </div>
+                                <div class="tampering-alert" id="tampering-alert" style="display: none;">
+                                    <div class="alert alert--error">
+                                        🚨 <strong>Warning:</strong> File may have been tampered with or corrupted!
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Decryption Controls -->
+                            <div class="decryption-controls">
+                                <button class="btn btn--primary" id="decrypt-btn" disabled>
+                                    🔓 Decrypt Image
+                                </button>
+                            </div>
+
+                            <!-- Progress Section -->
+                            <div class="progress-section" id="decrypt-progress" style="display: none;">
+                                <div class="progress-info">
+                                    <span class="progress-label">Decrypting...</span>
+                                    <span class="progress-percentage">0%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" id="decrypt-progress-fill"></div>
+                                </div>
+                            </div>
+
+                            <!-- Results Section -->
+                            <div class="results-section" id="decrypt-results" style="display: none;">
+                                <div class="result-header">
+                                    <h3>🎉 Decryption Complete!</h3>
+                                    <p>Your image has been successfully decrypted and is ready for download.</p>
+                                </div>
+                                
+                                <div class="image-preview" id="decrypted-preview">
+                                    <img id="preview-image" alt="Decrypted image preview" style="max-width: 100%; max-height: 300px; border-radius: 8px;">
+                                </div>
+
+                                <div class="download-section">
+                                    <button class="btn btn--primary" id="download-decrypted">
+                                        💾 Download Original Image
+                                    </button>
+                                    <button class="btn btn--secondary" id="decrypt-another">
+                                        🔄 Decrypt Another File
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Analyze Tab -->
+                <div id="analyze-panel" class="tab-panel" role="tabpanel" aria-labelledby="analyze">
+                    <div class="card">
+                        <div class="card__body">
+                            <h2>🔍 Password Strength Analysis</h2>
+                            <p class="tab-description">Test and analyze password strength with detailed feedback and security recommendations.</p>
+                            
+                            <div class="password-input-group">
+                                <div class="form-group">
+                                    <label for="analyze-password" class="form-label">Enter Password to Analyze</label>
+                                    <div class="input-container">
+                                        <input 
+                                            type="password" 
+                                            id="analyze-password" 
+                                            class="form-control password-input" 
+                                            placeholder="Type your password here..."
+                                            autocomplete="new-password"
+                                        >
+                                        <button type="button" class="btn btn--secondary toggle-password" data-target="analyze-password">👁️</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Strength Meter -->
+                            <div class="strength-meter-container">
+                                <div class="strength-info">
+                                    <span class="strength-label">Strength: <span id="analyze-strength-text">No password entered</span></span>
+                                    <span class="strength-score" id="analyze-strength-score">0%</span>
+                                </div>
+                                <div class="strength-meter">
+                                    <div class="strength-bar" id="analyze-strength-bar"></div>
+                                </div>
+                            </div>
+
+                            <!-- Security Metrics -->
+                            <div class="metrics-grid">
+                                <div class="metric-card">
+                                    <div class="metric-label">Entropy</div>
+                                    <div class="metric-value" id="entropy-value">0 bits</div>
+                                </div>
+                                <div class="metric-card">
+                                    <div class="metric-label">Estimated Crack Time</div>
+                                    <div class="metric-value" id="crack-time">Instant</div>
+                                </div>
+                                <div class="metric-card">
+                                    <div class="metric-label">Character Sets</div>
+                                    <div class="metric-value" id="charset-count">0</div>
+                                </div>
+                                <div class="metric-card">
+                                    <div class="metric-label">Length</div>
+                                    <div class="metric-value" id="password-length">0</div>
+                                </div>
+                            </div>
+
+                            <!-- Character Set Analysis -->
+                            <div class="charset-analysis">
+                                <h3>Character Set Analysis</h3>
+                                <div class="charset-badges">
+                                    <span class="badge" id="lowercase-badge">Lowercase</span>
+                                    <span class="badge" id="uppercase-badge">Uppercase</span>
+                                    <span class="badge" id="digits-badge">Digits</span>
+                                    <span class="badge" id="special-badge">Special Characters</span>
+                                </div>
+                            </div>
+
+                            <!-- Feedback Section -->
+                            <div class="feedback-section">
+                                <div class="feedback-column">
+                                    <h3 class="feedback-title strengths-title">✅ Strengths</h3>
+                                    <ul id="strengths-list" class="feedback-list"></ul>
+                                </div>
+                                <div class="feedback-column">
+                                    <h3 class="feedback-title weaknesses-title">⚠️ Weaknesses</h3>
+                                    <ul id="weaknesses-list" class="feedback-list"></ul>
+                                </div>
+                            </div>
+
+                            <!-- Suggestions -->
+                            <div class="suggestions-section">
+                                <h3>💡 Improvement Suggestions</h3>
+                                <ul id="suggestions-list" class="suggestions-list"></ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Security Guide Tab -->
+                <div id="guide-panel" class="tab-panel" role="tabpanel" aria-labelledby="guide">
+                    <div class="guide-content">
+                        <div class="card">
+                            <div class="card__body">
+                                <h2>🛡️ Image Security Best Practices</h2>
+                                <div class="best-practices-grid">
+                                    <div class="practice-item">
+                                        <div class="practice-icon">🔐</div>
+                                        <div class="practice-content">
+                                            <h4>Use Strong Passwords</h4>
+                                            <p>Use passwords with at least 16 characters including uppercase, lowercase, numbers, and special characters.</p>
+                                        </div>
+                                    </div>
+                                    <div class="practice-item">
+                                        <div class="practice-icon">🔑</div>
+                                        <div class="practice-content">
+                                            <h4>Unique Passwords</h4>
+                                            <p>Use a unique password for each encrypted file to prevent widespread compromise.</p>
+                                        </div>
+                                    </div>
+                                    <div class="practice-item">
+                                        <div class="practice-icon">💾</div>
+                                        <div class="practice-content">
+                                            <h4>Secure Backups</h4>
+                                            <p>Keep encrypted files separate from decryption keys and maintain secure backups.</p>
+                                        </div>
+                                    </div>
+                                    <div class="practice-item">
+                                        <div class="practice-icon">🔍</div>
+                                        <div class="practice-content">
+                                            <h4>Regular Verification</h4>
+                                            <p>Regularly verify file integrity using checksums to detect tampering or corruption.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card__body">
+                                <h2>🚨 Common Threats & Protection</h2>
+                                <div class="threats-section">
+                                    <div class="threat-category">
+                                        <h3>Password Attacks</h3>
+                                        <ul class="threat-list">
+                                            <li><strong>Brute Force:</strong> Automated attempts to guess passwords - use long, complex passwords</li>
+                                            <li><strong>Dictionary Attacks:</strong> Using common passwords - avoid predictable patterns</li>
+                                            <li><strong>Social Engineering:</strong> Tricking users to reveal passwords - never share passwords</li>
+                                        </ul>
+                                    </div>
+                                    <div class="threat-category">
+                                        <h3>File Security</h3>
+                                        <ul class="threat-list">
+                                            <li><strong>Malware:</strong> Software that steals files - use antivirus protection</li>
+                                            <li><strong>Physical Theft:</strong> Device theft - encrypt storage devices</li>
+                                            <li><strong>Data Breaches:</strong> Unauthorized access - use strong encryption</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card__body">
+                                <h2>🔐 Encryption Algorithm Details</h2>
+                                <div class="algorithm-details">
+                                    <div class="algorithm-section">
+                                        <h3>XOR with PBKDF2 Key Derivation</h3>
+                                        <p>This tool uses a combination of XOR encryption with PBKDF2 (Password-Based Key Derivation Function 2) for secure image protection:</p>
+                                        <ul>
+                                            <li><strong>Key Size:</strong> 256 bits for maximum security</li>
+                                            <li><strong>Iterations:</strong> 100,000 PBKDF2 iterations to slow down brute force attacks</li>
+                                            <li><strong>Hash Function:</strong> SHA-256 for cryptographic hashing</li>
+                                            <li><strong>Salt:</strong> Random 16-byte salt for each encryption</li>
+                                        </ul>
+                                    </div>
+                                    
+                                    <div class="benefits-section">
+                                        <h3>Security Benefits</h3>
+                                        <div class="benefits-grid">
+                                            <div class="benefit-item">
+                                                <strong>Confidentiality:</strong> Protects data from unauthorized viewing
+                                            </div>
+                                            <div class="benefit-item">
+                                                <strong>Integrity:</strong> Detects tampering or corruption through checksums
+                                            </div>
+                                            <div class="benefit-item">
+                                                <strong>Authentication:</strong> Verifies data source and authenticity
+                                            </div>
+                                            <div class="benefit-item">
+                                                <strong>Privacy:</strong> Protects personal and sensitive visual information
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card__body">
+                                <h2>💡 Security Recommendations</h2>
+                                <div class="recommendations-list">
+                                    <div class="recommendation-item">
+                                        <div class="recommendation-icon">🔒</div>
+                                        <div class="recommendation-text">
+                                            <strong>Password Managers:</strong> Use a reputable password manager to generate and store strong, unique passwords for each encrypted file.
+                                        </div>
+                                    </div>
+                                    <div class="recommendation-item">
+                                        <div class="recommendation-icon">🔄</div>
+                                        <div class="recommendation-text">
+                                            <strong>Regular Updates:</strong> Keep your encryption tools and systems updated with the latest security patches.
+                                        </div>
+                                    </div>
+                                    <div class="recommendation-item">
+                                        <div class="recommendation-icon">🛡️</div>
+                                        <div class="recommendation-text">
+                                            <strong>Two-Factor Authentication:</strong> Enable 2FA on accounts where encrypted files are stored for additional security.
+                                        </div>
+                                    </div>
+                                    <div class="recommendation-item">
+                                        <div class="recommendation-icon">📍</div>
+                                        <div class="recommendation-text">
+                                            <strong>Secure Storage:</strong> Store encrypted files and passwords in separate, secure locations to minimize risk.
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>

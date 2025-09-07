@@ -1,0 +1,17 @@
+# Image Security Tool Requirements
+# This tool uses only Python standard library modules
+# No external dependencies required!
+
+# Standard library modules used:
+# - hashlib (cryptographic hashing)
+# - secrets (secure random number generation)
+# - json (metadata storage)
+# - base64 (encoding)
+# - os, sys, pathlib (file operations)
+# - datetime (timestamps)
+# - argparse (command line interface)
+# - getpass (secure password input)
+
+# Optional for enhanced functionality:
+# Pillow>=8.0.0  # For image format validation
+# cryptography>=3.0.0  # For stronger encryption algorithms
